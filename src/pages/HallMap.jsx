@@ -552,7 +552,7 @@ function HallMap() {
         padding: "12px 5px 35px",
         boxSizing: "border-box",
         textAlign: "center",
-        overflowX: zoomed ? "auto" : "hidden",
+        overflowX: "hidden",
       }}
     >
       {/* タイトル */}
@@ -639,6 +639,7 @@ function HallMap() {
         舞台
       </div>
 
+      <div style={{ overflowX: zoomed ? "auto" : "visible", width: "100%", WebkitOverflowScrolling: "touch" }}>
       {/* 前方 A〜H */}
       <div
         style={{
@@ -665,7 +666,8 @@ function HallMap() {
       <div
         style={{
           width: "100%",
-          maxWidth: "950px",
+          maxWidth: zoomed ? "none" : "950px",
+          minWidth: zoomed ? "760px" : "auto",
           margin: "10px auto",
           padding: "0 2px",
           boxSizing: "border-box",
@@ -708,6 +710,8 @@ function HallMap() {
               sections
             )
           )}
+      </div>
+
       </div>
 
       {/* 選択中 */}
