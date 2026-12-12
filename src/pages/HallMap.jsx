@@ -175,46 +175,18 @@ function HallMap() {
   // =====================================================
   const loadReservedSeats = async () => {
     const { data, error } = await supabase
-      .from("reservations")
-      .select("id, seats");
+      .from("reserved_seats")
+      .select("seat_id");
 
     if (error) {
-      console.error(
-        "予約情報の取得に失敗しました:",
-        error
-      );
+      console.error("予約情報の取得に失敗しました:", error);
       return;
     }
 
-    // reservations に存在する予約の座席だけを取得
-    const seats = (data || []).flatMap(
-      (reservation) => {
-        if (!Array.isArray(reservation.seats)) {
-          return [];
-        }
-
-        return reservation.seats;
-      }
-    );
-
-    const uniqueSeats = [
-      ...new Set(seats),
-    ];
-
-    console.log(
-      "現在予約されている座席:",
-      uniqueSeats
-    );
-
+    const uniqueSeats = [...new Set((data || []).map((item) => item.seat_id))];
     setReservedSeats(uniqueSeats);
-
-    // キャンセルされた予約などで
-    // 選択中の座席が予約済みになった場合は解除
     setSelectedSeats((current) =>
-      current.filter(
-        (seat) =>
-          !uniqueSeats.includes(seat)
-      )
+      current.filter((seat) => !uniqueSeats.includes(seat))
     );
   };
 

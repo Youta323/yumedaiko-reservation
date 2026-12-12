@@ -1,19 +1,24 @@
 import { useEffect, useState } from "react";
+import { supabase } from "../supabase";
 
 function Reception() {
   const [reservations, setReservations] = useState([]);
   const [searchText, setSearchText] = useState("");
 
   // =========================
-  // 予約データ読み込み
+  // 予約データ読み込み（Supabase）
   // =========================
-  const loadReservations = () => {
-    const data =
-      JSON.parse(
-        localStorage.getItem("reservations")
-      ) || [];
-
-    setReservations(data);
+  const loadReservations = async () => {
+    const { data, error } = await supabase
+      .from("reservations")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) {
+      console.error("予約一覧の取得に失敗しました:", error);
+      alert("予約一覧の取得に失敗しました。\n\n" + error.message);
+      return;
+    }
+    setReservations(data || []);
   };
 
   useEffect(() => {
@@ -21,28 +26,24 @@ function Reception() {
   }, []);
 
   // =========================
-  // 受付状態を切り替え
+  // 受付状態を切り替え（Supabase）
   // =========================
-  const toggleReception = (index) => {
-    const newReservations = reservations.map(
-      (reservation, i) => {
-        if (i === index) {
-          return {
-            ...reservation,
-            checkedIn: !reservation.checkedIn,
-          };
-        }
-
-        return reservation;
-      }
+  const toggleReception = async (reservation) => {
+    const newCheckedIn = !reservation.checked_in;
+    const { error } = await supabase
+      .from("reservations")
+      .update({ checked_in: newCheckedIn })
+      .eq("id", reservation.id);
+    if (error) {
+      console.error("受付状態の更新に失敗しました:", error);
+      alert("受付状態の更新に失敗しました。\n\n" + error.message);
+      return;
+    }
+    setReservations((current) =>
+      current.map((item) =>
+        item.id === reservation.id ? { ...item, checked_in: newCheckedIn } : item
+      )
     );
-
-    localStorage.setItem(
-      "reservations",
-      JSON.stringify(newReservations)
-    );
-
-    setReservations(newReservations);
   };
 
   // =========================
@@ -58,6 +59,7 @@ function Reception() {
       }
 
       return (
+        String(reservation.id ?? "").includes(text) ||
         reservation.name
           ?.toLowerCase()
           .includes(text) ||
@@ -81,7 +83,7 @@ function Reception() {
   const checkedInCount =
     reservations.filter(
       (reservation) =>
-        reservation.checkedIn
+        reservation.checked_in
     ).length;
 
   const notCheckedInCount =
@@ -119,7 +121,7 @@ function Reception() {
           marginBottom: "25px",
         }}
       >
-        ご予約のお名前・電話番号・座席から検索できます
+        予約番号・お名前・電話番号・座席から検索できます
       </p>
 
       {/* =========================
@@ -291,11 +293,11 @@ function Reception() {
                 );
 
               const isCheckedIn =
-                reservation.checkedIn;
+                reservation.checked_in;
 
               return (
                 <div
-                  key={index}
+                  key={reservation.id}
                   style={{
                     backgroundColor: "white",
                     borderRadius: "15px",
@@ -481,9 +483,7 @@ function Reception() {
                   ========================= */}
                   <button
                     onClick={() =>
-                      toggleReception(
-                        index
-                      )
+                      toggleReception(reservation)
                     }
                     style={{
                       width: "100%",

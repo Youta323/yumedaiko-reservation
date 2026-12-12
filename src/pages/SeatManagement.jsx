@@ -418,7 +418,7 @@ function SeatManagement() {
         backgroundColor: "#f5f0e6",
         padding: "30px 10px 60px",
         textAlign: "center",
-        overflowX: "auto",
+        overflowX: "hidden",
       }}
     >
       <h1
@@ -461,7 +461,7 @@ function SeatManagement() {
         style={{
           backgroundColor: "#333",
           color: "white",
-          width: "520px",
+          width: "min(520px, 90%)",
           maxWidth: "80%",
           margin: "0 auto 35px",
           padding: "12px",
