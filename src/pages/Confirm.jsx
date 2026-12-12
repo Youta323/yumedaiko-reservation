@@ -111,7 +111,7 @@ function Confirm() {
           email: email,
           checked_in: false,
         })
-        .select()
+        .select("id, seats")
         .single();
 
       if (reservationError) {
@@ -167,7 +167,7 @@ function Confirm() {
       } = await supabase
         .from("reserved_seats")
         .insert(reservedSeatData)
-        .select();
+        .select("seat_id");
 
       if (seatError) {
         console.error(
