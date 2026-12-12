@@ -1,6 +1,12 @@
 import { Link } from "react-router-dom";
 import bgImage from "../assets/image.png";
 
+// 公演情報：決まったらここに入力してください（空の項目は表示されません）
+const PERFORMANCE_DATE = ""; // 例: "2027年○月○日（○）"
+const PERFORMANCE_TIME = ""; // 例: "開場 13:00 / 開演 14:00"
+const TICKET_PRICE = ""; // 例: "無料" / "一般 1,000円"
+const CONTACT = ""; // 問い合わせ先
+
 function Home() {
   return (
     <div
@@ -70,6 +76,15 @@ function Home() {
           印西市文化ホール
         </p>
 
+
+        {(PERFORMANCE_DATE || PERFORMANCE_TIME || TICKET_PRICE || CONTACT) && (
+          <div style={{ marginTop: "20px", fontSize: "15px", lineHeight: "1.9" }}>
+            {PERFORMANCE_DATE && <div>{PERFORMANCE_DATE}</div>}
+            {PERFORMANCE_TIME && <div>{PERFORMANCE_TIME}</div>}
+            {TICKET_PRICE && <div>料金：{TICKET_PRICE}</div>}
+            {CONTACT && <div>お問い合わせ：{CONTACT}</div>}
+          </div>
+        )}
 
         <Link to="/hall">
           <button

@@ -16,9 +16,15 @@ function Confirm() {
   // =========================
   // 予約確定
   // =========================
+  const isValid =
+    seats.length > 0 &&
+    name.trim() !== "" &&
+    phone.replace(/[^0-9]/g, "").length >= 10 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+
   const handleConfirm = async () => {
-    if (seats.length === 0) {
-      alert("座席が選択されていません");
+    if (!isValid) {
+      alert("入力内容に不足があります。予約入力画面に戻って確認してください。");
       return;
     }
 
@@ -283,10 +289,29 @@ function Confirm() {
           <p>{email || "未入力"}</p>
         </div>
 
+        {!isValid && (
+          <p style={{ color: "#b00020", marginTop: "20px" }}>
+            入力内容に不足があります。予約入力画面に戻って確認してください。
+          </p>
+        )}
+
+        <button
+          onClick={() =>
+            navigate("/reservation", { state: { seats, name, phone, email } })
+          }
+          style={{
+            marginTop: "25px", marginRight: "12px", padding: "14px 32px",
+            fontSize: "16px", border: "1px solid #333", borderRadius: "8px",
+            backgroundColor: "white", color: "#333", cursor: "pointer",
+          }}
+        >
+          戻る
+        </button>
+
         {/* 予約確定 */}
         <button
           onClick={handleConfirm}
-          disabled={isSaving}
+          disabled={isSaving || !isValid}
           style={{
             marginTop: "25px",
             padding: "14px 45px",
@@ -294,7 +319,7 @@ function Confirm() {
             border: "none",
             borderRadius: "8px",
             backgroundColor:
-              isSaving ? "#999" : "#8b0000",
+              isSaving || !isValid ? "#999" : "#8b0000",
             color: "white",
             cursor:
               isSaving

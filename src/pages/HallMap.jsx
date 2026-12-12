@@ -1,14 +1,27 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "../supabase";
 
 function HallMap() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   // =========================
   // 選択中の座席
   // =========================
-  const [selectedSeats, setSelectedSeats] = useState([]);
+  const [selectedSeats, setSelectedSeats] = useState(() => {
+    if (Array.isArray(location.state?.seats)) return location.state.seats;
+    try {
+      return JSON.parse(sessionStorage.getItem("selectedSeats")) || [];
+    } catch {
+      return [];
+    }
+  });
+  const [zoomed, setZoomed] = useState(false);
+
+  useEffect(() => {
+    sessionStorage.setItem("selectedSeats", JSON.stringify(selectedSeats));
+  }, [selectedSeats]);
 
   // =========================
   // 予約済み座席
@@ -539,7 +552,7 @@ function HallMap() {
         padding: "12px 5px 35px",
         boxSizing: "border-box",
         textAlign: "center",
-        overflowX: "hidden",
+        overflowX: zoomed ? "auto" : "hidden",
       }}
     >
       {/* タイトル */}
@@ -589,6 +602,20 @@ function HallMap() {
         <span>⬛ 使用不可</span>
       </div>
 
+      <div style={{ marginBottom: "12px" }}>
+        <button
+          onClick={() => setZoomed((z) => !z)}
+          style={{ padding: "8px 20px", fontSize: "14px", borderRadius: "20px", border: "1px solid #333", backgroundColor: "white", cursor: "pointer" }}
+        >
+          {zoomed ? "全体表示に戻す" : "座席表を拡大する（スマホ向け）"}
+        </button>
+        {zoomed && (
+          <p style={{ color: "#555", fontSize: "13px", margin: "8px 0 0" }}>
+            横にスクロールして座席を選べます
+          </p>
+        )}
+      </div>
+
       {/* 舞台 */}
       <div
         style={{
@@ -616,7 +643,8 @@ function HallMap() {
       <div
         style={{
           width: "100%",
-          maxWidth: "950px",
+          maxWidth: zoomed ? "none" : "950px",
+          minWidth: zoomed ? "760px" : "auto",
           margin: "0 auto",
           boxSizing: "border-box",
         }}
@@ -664,7 +692,8 @@ function HallMap() {
       <div
         style={{
           width: "100%",
-          maxWidth: "950px",
+          maxWidth: zoomed ? "none" : "950px",
+          minWidth: zoomed ? "760px" : "auto",
           margin: "0 auto",
           boxSizing: "border-box",
         }}
